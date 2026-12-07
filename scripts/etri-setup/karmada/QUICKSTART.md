@@ -26,7 +26,7 @@ cd /path/to/karmada/download-scripts
 
 ```bash
 # karmada 디렉토리 전체를 Airgap 환경으로 전송
-scp -r karmada/ root@10.0.5.55:/root/
+scp -r karmada/ root@<central-ip>:/root/
 ```
 
 또는 USB, 물리적 매체 등을 사용하여 전송
@@ -41,7 +41,7 @@ export KUBECONFIG=/root/.kube/config
 ./install-karmada-airgap.sh
 
 # 또는 API 서버 IP 명시
-./install-karmada-airgap.sh 10.0.5.55
+./install-karmada-airgap.sh <central-ip>
 ```
 
 **스크립트가 자동으로 수행:**
@@ -54,7 +54,7 @@ export KUBECONFIG=/root/.kube/config
 
 ```bash
 # SSH로 원격 클러스터 조인
-./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux
+./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>
 
 # 또는 로컬 kubeconfig 파일 사용
 ./join-cluster.sh edge-cluster /path/to/kubeconfig.yaml
@@ -84,8 +84,8 @@ cd ..
 
 ```bash
 cd karmada
-./install-karmada.sh 10.0.5.55
-./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux
+./install-karmada.sh <central-ip>
+./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>
 ./check-status.sh
 ```
 
@@ -140,21 +140,21 @@ cd download-scripts
 cd ..
 
 # 3. Airgap 환경으로 전송
-scp -r ../karmada root@10.0.5.55:/root/
+scp -r ../karmada root@<central-ip>:/root/
 ```
 
-### Airgap 중앙 클러스터 (10.0.5.55)
+### Airgap 중앙 클러스터 (<central-ip>)
 
 ```bash
 # SSH 접속
-ssh root@10.0.5.55  # pw: ketilinux
+ssh root@<central-ip>
 
 # Karmada 설치
 cd /root/karmada
-./install-karmada.sh 10.0.5.55
+./install-karmada.sh <central-ip>
 
 # Edge 클러스터 조인
-./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux
+./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>
 
 # 상태 확인
 ./check-status.sh

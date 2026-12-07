@@ -38,10 +38,10 @@ cd ..
 
 ```bash
 # Karmada 설치 (자동으로 Airgap 모드 감지)
-./install-karmada.sh 10.0.5.55
+./install-karmada.sh <central-ip>
 
 # 클러스터 조인
-./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux
+./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>
 
 # 상태 확인
 ./check-status.sh
@@ -101,7 +101,7 @@ Karmada를 설치합니다. 외부망 연결을 자동으로 감지하여 Airgap
 ./install-karmada.sh
 
 # API 서버 IP 명시
-./install-karmada.sh 10.0.5.55
+./install-karmada.sh <central-ip>
 ```
 
 **동작 방식:**
@@ -132,12 +132,12 @@ Kubernetes 또는 k3s 클러스터를 Karmada에 조인합니다.
 
 **예시 1: SSH로 원격 k3s 클러스터 조인**
 ```bash
-./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux
+./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>
 ```
 
 **예시 2: SSH로 원격 k8s 클러스터 조인**
 ```bash
-./join-cluster.sh k8s-cluster /root/.kube/config root@10.0.0.50 password
+./join-cluster.sh k8s-cluster /root/.kube/config root@<k8s-ip> <ssh-password>
 ```
 
 **예시 3: 로컬 kubeconfig 파일 사용**
@@ -307,7 +307,7 @@ sed -i 's|https://127.0.0.1:6443|https://실제IP:6443|g' <kubeconfig-파일>
 apt-get install -y sshpass
 
 # SSH 비밀번호 없이 사용 (키 기반 인증)
-./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39
+./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip>
 ```
 
 ---
@@ -388,16 +388,16 @@ cd karmada/download-scripts
 cd ..
 
 # Airgap 환경으로 전송
-scp -r karmada/ root@10.0.5.55:/root/
+scp -r karmada/ root@<central-ip>:/root/
 ```
 
 **Airgap 환경 (중앙 클러스터):**
 ```bash
-ssh root@10.0.5.55  # pw: ketilinux
+ssh root@<central-ip>
 
 cd /root/karmada
-./install-karmada.sh 10.0.5.55
-./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux
+./install-karmada.sh <central-ip>
+./join-cluster.sh edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>
 ./check-status.sh
 ```
 
@@ -405,13 +405,13 @@ cd /root/karmada
 
 ```bash
 # Edge 클러스터 1 (k3s)
-./join-cluster.sh edge-1 /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux
+./join-cluster.sh edge-1 /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>
 
 # Edge 클러스터 2 (k3s)
-./join-cluster.sh edge-2 /etc/rancher/k3s/k3s.yaml root@10.0.0.40 ketilinux
+./join-cluster.sh edge-2 /etc/rancher/k3s/k3s.yaml root@<edge2-ip> <ssh-password>
 
 # K8s 클러스터
-./join-cluster.sh k8s-prod /root/.kube/config root@10.0.0.50 password
+./join-cluster.sh k8s-prod /root/.kube/config root@<k8s-ip> <ssh-password>
 
 # 모든 클러스터 확인
 kubectl --kubeconfig=/etc/karmada/karmada-apiserver.config get clusters
