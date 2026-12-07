@@ -22,7 +22,7 @@ if [ -z "$1" ]; then
     echo "  $0 edge-cluster /path/to/kubeconfig.yaml"
     echo ""
     echo "  # SSH로 원격 서버에서 kubeconfig 가져오기"
-    echo "  $0 edge-cluster /etc/rancher/k3s/k3s.yaml root@10.0.0.39 ketilinux"
+    echo "  $0 edge-cluster /etc/rancher/k3s/k3s.yaml root@<edge-ip> <ssh-password>"
     exit 1
 fi
 

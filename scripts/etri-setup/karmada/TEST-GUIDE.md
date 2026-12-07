@@ -75,7 +75,7 @@ kubectl get deployment -n karmada-test
 **원격 클러스터 (edge-cluster):**
 ```bash
 # SSH로 접속
-ssh root@10.0.0.39  # pw: ketilinux
+ssh root@<edge-ip>
 
 # Pod 확인
 kubectl get pods -n karmada-test -o wide
