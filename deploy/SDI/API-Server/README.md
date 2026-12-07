@@ -48,6 +48,23 @@ SDI Manifest Bridge는 단순화된 명세(Manifest)를 입력받아 쿠버네�
 **요구사항**:
 - `kubectl`이 설치되고, 타겟 클러스터에 대한 접근 권한이 설정되어 있어야 합니다.
 
+**이미지 준비**:
+
+`kubernetes_manifests/03-deployment.yaml` 의 이미지(`ketidevit2/sdi-manifest-bridge:v0.4.24-follow-1127`)는 공개 레지스트리에 올라가 있지 않습니다. 배포 전에 이 폴더에서 이미지를 빌드해 클러스터 노드에 넣어 둡니다(K3s 기준).
+
+```bash
+docker build -t ketidevit2/sdi-manifest-bridge:v0.4.24-follow-1127 .
+docker save ketidevit2/sdi-manifest-bridge:v0.4.24-follow-1127 | k3s ctr -n k8s.io images import -
+```
+
+다른 태그나 사설 레지스트리를 쓰면 `03-deployment.yaml` 의 `image` 를 같이 바꿉니다.
+
+**테스트**:
+```bash
+pip install -r requirements.txt pytest httpx
+python -m pytest -q tests
+```
+
 **배포 명령어**:
 ```bash
 # 스크립트에 실행 권한을 부여합니다.
