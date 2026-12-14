@@ -184,6 +184,21 @@ func (r *MaleWorkloadReconciler) Reconcile(ctx context.Context, req ctrl.Request
 	gradeRes = grade.HoldIfNoRT(gradeRes, workload)
 	gradeRes, gradeHCG := grade.VerifyHC(gradeRes, gradeIn, workload, gradeCfg.HCSlackMs) // HC guarantee
 	var requeueAfter time.Duration
+	// HC reservation ledger (MALE_HC_LEDGER=true 일 때만, hc_ledger.go). 판정부터 status 기록까지 순서대로 처리
+	if hcLedgerEnabled() {
+		ledgerMu.Lock()
+		defer ledgerMu.Unlock()
+		var blocked bool
+		var err error
+		gradeRes, blocked, err = r.applyHCLedger(ctx, workload, gradeRes, gradeHCG, gradeIn, time.Now())
+		if err != nil {
+			logger.Error(err, "Failed to read HC ledger")
+			return ctrl.Result{RequeueAfter: time.Minute}, err
+		}
+		if blocked {
+			requeueAfter = ledgerBlockedRetry
+		}
+	}
 	workload.Status.Grade = grade.Apply(workload.Status.Grade, gradeIn, gradeRes)
 	workload.Status.Grade.HCGuarantee = gradeHCG
 	workload.Status.MixedScore = workload.Status.Grade.MixedScore
