@@ -1034,7 +1034,7 @@ make undeploy
 
 ## 🧭 등급 · 기체 고정 · 실행 정책 (SDI 확장)
 
-위 PriorityClass 매핑 위에, SDI 스케줄링을 위해 아래 세 기능이 더해졌습니다. 모두 환경변수 스위치로 켜고 끕니다(기본값은 코드 주석 참고).
+위 PriorityClass 매핑 위에, SDI 스케줄링을 위해 아래 기능이 더해졌습니다. 모두 환경변수 스위치로 켜고 끕니다(기본값은 코드 주석 참고).
 
 ### 1. 혼합 중요도 등급 (`internal/grade`, `api/v1alpha1/grade_types.go`)
 - MaleWorkload 마다 **HC / MC / LC** 등급을 계산해 `status.grade` 에 남깁니다(baseGrade · effectiveGrade · mixedScore · gradeReason · gradeEpoch).
@@ -1056,6 +1056,13 @@ make undeploy
   - HC(보장 통과 때만): 전용 코어 · `SCHED_FIFO` 상위 대역 · NPU 전용
   - MC: 클래스만(`SCHED_OTHER`) / LC: 클래스 + 최소 주기 5 Hz
 - Operator 는 정책을 발행만 하고, 실제 적용(FIFO · 격리 코어)은 디바이스 쪽 판단 모듈이 합니다.
+
+### 4. HC 예약 원장 (`controllers/hc_ledger.go`, `internal/grade/ledger.go`)
+- `MALE_HC_LEDGER=true` 이면 HC 보장 검증을 통과한 작업에 노드별 HC 이용률 검사를 더합니다(기본 꺼짐).
+- 작업 하나의 이용률은 `u = C_HI / 주기`(주기가 없으면 마감)입니다. 같은 노드에 이미 확정된 다른 HC 의 합에 `u` 를 더해 상한을 넘으면 HOLD(`HC_NOT_GUARANTEED`)로 둡니다.
+- 상한 기본값은 0.69(단일 코어 RM 상한 ln 2)이고 `MALE_HC_UTIL_MAX` 로 바꿀 수 있습니다.
+- 원장은 따로 저장하지 않고 MaleWorkload status 에서 매번 다시 계산합니다. 작업이 지워지거나 노드 · 보장이 바뀌면 자연히 빠집니다.
+- 동시에 들어온 HC 두 건이 같은 여유로 함께 통과하지 않도록 판정은 순서대로 처리하고, 원장 때문에 막힌 작업은 30초마다 다시 봅니다.
 
 ### 배포
 `config/manager/manager.yaml` 은 Karmada 제어부 kubeconfig 를 Secret `karmada-kubeconfig` 로 마운트한다고 가정합니다(저장소에는 없음). 이미지는 `make docker-build IMG=<registry>/male-operator:<tag>` 로 만듭니다.
